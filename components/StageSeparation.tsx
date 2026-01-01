@@ -10,10 +10,20 @@ interface Props {
 
 export const StageSeparation: React.FC<Props> = ({ onComplete, onFail, addScore }) => {
   const [showFailFeedback, setShowFailFeedback] = useState(false);
+  // [NEW] 状态：是否正在收集（用于显示加载动画和禁用按钮）
+  const [isCollecting, setIsCollecting] = useState(false);
 
   const handleCollectFlowThrough = () => {
+    // 1. 设置正在收集状态
+    setIsCollecting(true);
+    
+    // 2. 加分
     addScore(150);
-    onComplete();
+    
+    // 3. 延迟跳转，展示 1.5 秒的收集反馈
+    setTimeout(() => {
+      onComplete();
+    }, 1500);
   };
 
   const handleCollectElute = () => {
@@ -158,15 +168,21 @@ export const StageSeparation: React.FC<Props> = ({ onComplete, onFail, addScore 
           </div>
 
           <div className="space-y-4">
+             {/* [UPDATED BUTTON] */}
              <Button 
                onClick={handleCollectFlowThrough}
                variant="success"
                fullWidth
                size="lg"
                className="h-24 text-left relative overflow-hidden group"
+               disabled={isCollecting || showFailFeedback} // 禁用防止重复点击
              >
-               <span className="relative z-10">Collect Flow-Through 💧</span>
-               <span className="block text-sm font-normal opacity-90 relative z-10">The liquid dripping out</span>
+               <span className="relative z-10">
+                 {isCollecting ? "Collecting..." : "Collect Flow-Through 💧"}
+               </span>
+               <span className="block text-sm font-normal opacity-90 relative z-10">
+                 {isCollecting ? "Great job!" : "The liquid dripping out"}
+               </span>
              </Button>
 
              <Button 
@@ -175,6 +191,7 @@ export const StageSeparation: React.FC<Props> = ({ onComplete, onFail, addScore 
                fullWidth
                size="lg"
                className="h-24 text-left opacity-80 hover:opacity-100"
+               disabled={isCollecting || showFailFeedback}
              >
                <span>Flush Column 🗑️</span>
                <span className="block text-sm font-normal opacity-70">Push the plunger</span>
